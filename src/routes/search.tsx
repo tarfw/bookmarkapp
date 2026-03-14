@@ -95,26 +95,26 @@ function SearchPage() {
           </div>
 
           <div className="flex items-center gap-4">
-            <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+            <label className={`flex items-center gap-1.5 text-xs cursor-pointer px-2.5 py-1 rounded-md transition-colors ${searchType === 'semantic' ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-white/[0.05]'}`}>
               <input
                 type="radio"
                 checked={searchType === 'semantic'}
                 onChange={() => setSearchType('semantic')}
-                className="w-3.5 h-3.5"
+                className="w-3.5 h-3.5 accent-[oklch(0.65_0.25_270)]"
               />
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
+              <span className="flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5" />
                 Semantic (AI)
               </span>
             </label>
-            <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+            <label className={`flex items-center gap-1.5 text-xs cursor-pointer px-2.5 py-1 rounded-md transition-colors ${searchType === 'text' ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-white/[0.05]'}`}>
               <input
                 type="radio"
                 checked={searchType === 'text'}
                 onChange={() => setSearchType('text')}
-                className="w-3.5 h-3.5"
+                className="w-3.5 h-3.5 accent-[oklch(0.65_0.25_270)]"
               />
-              <span className="flex items-center gap-1 text-muted-foreground">
+              <span className="flex items-center gap-1">
                 <Search className="w-3.5 h-3.5" />
                 Keyword
               </span>
@@ -144,11 +144,11 @@ function SearchPage() {
 
             <div className="space-y-2">
               {results.map((bookmark) => (
-                <Card key={bookmark.id} className="hover:border-primary/50 transition-colors">
+                <Card key={bookmark.id} className="hover:border-primary/30 hover:shadow-[0_0_16px_oklch(0.65_0.25_270_/_8%)] transition-all duration-200">
                   <CardContent className="pt-3 pb-3">
                     <div className="flex items-start gap-2.5">
                       {searchType === 'semantic' && (
-                        <Badge variant="outline" className="flex-shrink-0 text-[10px] h-5">
+                        <Badge variant="default" className="flex-shrink-0 text-[10px] h-5">
                           {Math.round((bookmark.similarity || 0) * 100)}%
                         </Badge>
                       )}
@@ -190,7 +190,9 @@ function SearchPage() {
 
         {!isSearching && results.length === 0 && query && (
           <div className="text-center py-20">
-            <div className="text-5xl mb-4">🔍</div>
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.04] flex items-center justify-center mx-auto mb-4">
+              <Search className="w-7 h-7 text-muted-foreground" />
+            </div>
             <h2 className="text-sm font-semibold mb-1">No results found</h2>
             <p className="text-muted-foreground text-sm">
               Try a different search term or add more bookmarks
@@ -200,7 +202,9 @@ function SearchPage() {
 
         {!query && (
           <div className="text-center py-20">
-            <div className="text-5xl mb-4">✨</div>
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-glow-pulse">
+              <Sparkles className="w-7 h-7 text-primary" />
+            </div>
             <h2 className="text-sm font-semibold mb-1">
               AI-Powered Semantic Search
             </h2>

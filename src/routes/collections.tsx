@@ -80,32 +80,29 @@ function CollectionsPage() {
   return (
     <div className="flex h-screen">
       {/* Sidebar */}
-      <aside className="w-64 border-r bg-sidebar p-4 flex flex-col">
+      <aside className="w-64 border-r border-white/[0.06] bg-[oklch(0.09_0.005_270)] p-4 flex flex-col">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold tracking-tight">🔖 Bookmark AI</h1>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            AI-powered bookmark manager
-          </p>
+          <h1 className="text-lg font-semibold tracking-tight">📚 Library</h1>
         </div>
 
         <nav className="space-y-0.5 flex-1">
           <a
             href="/"
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-white/[0.05] hover:text-foreground transition-colors"
           >
             <Folder className="w-4 h-4" />
             All Bookmarks
           </a>
           <a
             href="/search"
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-white/[0.05] hover:text-foreground transition-colors"
           >
             <Search className="w-4 h-4" />
             Search
           </a>
           <a
             href="/collections"
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium bg-primary text-primary-foreground"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium bg-primary/15 text-primary shadow-[0_0_8px_oklch(0.65_0.25_270_/_10%)]"
           >
             <Folder className="w-4 h-4" />
             Collections
@@ -113,7 +110,7 @@ function CollectionsPage() {
         </nav>
 
         {collections.length > 0 && (
-          <div className="mt-6 pt-4 border-t">
+          <div className="mt-6 pt-4 border-t border-white/[0.06]">
             <h3 className="text-xs font-medium text-muted-foreground mb-2 px-2.5">
               COLLECTIONS
             </h3>
@@ -122,7 +119,7 @@ function CollectionsPage() {
                 <a
                   key={collection.id}
                   href={`/collections/${collection.id}`}
-                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-white/[0.05] hover:text-foreground transition-colors"
                 >
                   <Folder className="w-3 h-3" />
                   {collection.name}
@@ -183,7 +180,9 @@ function CollectionsPage() {
             </div>
           ) : collections.length === 0 ? (
             <div className="text-center py-20">
-              <div className="text-5xl mb-4">📁</div>
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4 animate-glow-pulse">
+                <Folder className="w-7 h-7 text-primary" />
+              </div>
               <h2 className="text-sm font-semibold mb-1">No collections yet</h2>
               <p className="text-muted-foreground text-sm mb-4">
                 Create your first collection to organize bookmarks
@@ -375,11 +374,11 @@ function CollectionCard({
   onDelete: () => void
 }) {
   return (
-    <Card className="group hover:border-primary/50 transition-colors">
+    <Card className="group hover:border-primary/30 hover:shadow-[0_0_16px_oklch(0.65_0.25_270_/_8%)] transition-all duration-200 animate-scale-in">
       <CardContent className="pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className="w-9 h-9 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <div className="w-9 h-9 rounded-md bg-primary/15 flex items-center justify-center flex-shrink-0 shadow-[0_0_10px_oklch(0.65_0.25_270_/_12%)]">
               <Folder className="w-4 h-4 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
