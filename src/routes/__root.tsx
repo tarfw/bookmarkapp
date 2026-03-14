@@ -8,7 +8,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <Outlet />
       <Toaster />
       <ReactQueryDevtools buttonPosition="bottom-left" />
