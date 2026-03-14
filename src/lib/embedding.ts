@@ -3,6 +3,7 @@ import { env, AutoTokenizer, AutoModel } from '@huggingface/transformers';
 // Configure Transformers.js for browser
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+// @ts-ignore - remoteModels might not be in type definitions
 env.remoteModels = true;
 
 // Use BGE-small model - open access, no authentication required

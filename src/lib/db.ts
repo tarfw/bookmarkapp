@@ -224,6 +224,60 @@ export async function getCollections() {
   return result.rows as any[];
 }
 
+export async function updateCollection(
+  id: string,
+  updates: Partial<{
+    name: string;
+    description: string;
+  }>
+) {
+  const fields: string[] = [];
+  const args: any[] = [];
+
+  if (updates.name !== undefined) {
+    fields.push('name = ?');
+    args.push(updates.name);
+  }
+  if (updates.description !== undefined) {
+    fields.push('description = ?');
+    args.push(updates.description);
+  }
+
+  args.push(id);
+
+  await db.execute({
+    sql: `UPDATE collections SET ${fields.join(', ')} WHERE id = ?`,
+    args,
+  });
+}
+
+export async function deleteCollection(id: string) {
+  await db.execute({
+    sql: 'DELETE FROM collections WHERE id = ?',
+    args: [id],
+  });
+}
+
+export async function getCollection(id: string) {
+  const result = await db.execute({
+    sql: 'SELECT * FROM collections WHERE id = ?',
+    args: [id],
+  });
+  return result.rows[0] as any;
+}
+
+export async function getBookmarksByCollection(collectionId: string) {
+  const result = await db.execute({
+    sql: `
+      SELECT * FROM bookmarks 
+      WHERE collection_id = ? 
+      ORDER BY created_at DESC
+    `,
+    args: [collectionId],
+  });
+  return result.rows as any[];
+}
+
 // Sync functions (not supported in HTTP mode, but kept for compatibility)
 // All operations go directly to Turso Cloud
 export async function syncPull() {
