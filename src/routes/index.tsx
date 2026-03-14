@@ -3,7 +3,8 @@ import { Plus, ExternalLink, Trash2, Edit, Search } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getAllBookmarks, deleteBookmark, getCollections, createBookmark, updateBookmark, saveEmbedding } from '../lib/db'
-import { generateEmbedding } from '../lib/embedding'
+import { generateEmbedding, summarizeUrl } from '../lib/ai'
+import { fetchUrlContent } from '../lib/scraper'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Badge } from '../components/ui/badge'
@@ -149,13 +150,11 @@ function HomePage() {
                   className="pl-7 h-7 w-48 text-[12px]"
                 />
               </div>
+              <Button size="sm" onClick={openNewSheet}>
+                <Plus className="w-3.5 h-3.5 mr-1" />
+                Add
+              </Button>
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetTrigger>
-                  <Button size="sm" onClick={openNewSheet}>
-                    <Plus className="w-3.5 h-3.5 mr-1" />
-                    Add
-                  </Button>
-                </SheetTrigger>
                 <SheetContent className="w-[480px] sm:w-[540px] flex flex-col p-0">
                   <SheetHeader className="border-b px-6 py-4 flex-shrink-0">
                     <SheetTitle className="text-[14px] font-semibold">
@@ -238,6 +237,59 @@ function AddBookmarkForm({
     collection_id: '',
   })
   const [error, setError] = useState('')
+  const [isFetching, setIsFetching] = useState(false)
+
+  const handleUrlBlur = async () => {
+    const url = formData.url.trim()
+    if (!url) return
+    try {
+      new URL(url)
+    } catch {
+      return
+    }
+
+    setIsFetching(true)
+    setError('')
+    try {
+      const page = await fetchUrlContent(url)
+      // Set title/description from page metadata as initial fallback
+      setFormData((prev) => ({
+        ...prev,
+        title: prev.title || page.title,
+        description: prev.description || page.description,
+      }))
+
+      try {
+        const collectionNames = collections.map((c: any) => c.name)
+        const ai = await summarizeUrl(url, page.content, collectionNames)
+        setFormData((prev) => {
+          const matched = ai.collection
+            ? collections.find((c: any) => c.name.toLowerCase() === ai.collection.toLowerCase())
+            : null
+          return {
+            ...prev,
+            title: prev.title || ai.title || page.title,
+            description: ai.description || prev.description,
+            content: prev.content || ai.summary,
+            tags: prev.tags || ai.tags.join(', '),
+            collection_id: prev.collection_id || (matched ? matched.id : ''),
+          }
+        })
+      } catch (err) {
+        console.error('AI summarize failed:', err)
+        // Fallback: use truncated raw content if AI fails
+        setFormData((prev) => ({
+          ...prev,
+          content: prev.content || page.content.slice(0, 500),
+        }))
+      }
+    } catch (err) {
+      console.error('Fetch failed:', err)
+      setError('Could not fetch page. You can fill in the fields manually.')
+    } finally {
+      setIsFetching(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -279,9 +331,16 @@ function AddBookmarkForm({
             type="url"
             value={formData.url}
             onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+            onBlur={handleUrlBlur}
             placeholder="https://example.com/article"
             required
           />
+          {isFetching && (
+            <div className="flex items-center gap-1.5 mt-1">
+              <div className="animate-spin rounded-full h-3 w-3 border border-primary border-t-transparent"></div>
+              <span className="text-[11px] text-muted-foreground">Fetching page & generating AI summary...</span>
+            </div>
+          )}
         </div>
 
         <div className="space-y-1">
@@ -363,7 +422,7 @@ function AddBookmarkForm({
       </div>
 
       <div className="flex items-center gap-2 pt-3 border-t">
-        <Button type="submit" disabled={createMutation.isPending} size="sm">
+        <Button type="submit" disabled={createMutation.isPending || isFetching} size="sm">
           {createMutation.isPending ? 'Saving...' : 'Save'}
         </Button>
         <Button variant="ghost" type="button" onClick={onCancel} size="sm">

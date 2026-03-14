@@ -26,10 +26,18 @@ export async function initDB() {
     )
   `);
 
+  // Drop old 384-dim embeddings table and recreate with 768 dims
+  try {
+    const tableInfo = await db.execute("SELECT sql FROM sqlite_master WHERE name = 'embeddings'");
+    if (tableInfo.rows.length > 0 && String(tableInfo.rows[0].sql).includes('384')) {
+      await db.execute('DROP TABLE IF EXISTS embeddings');
+    }
+  } catch { /* table may not exist yet */ }
+
   await db.execute(`
     CREATE TABLE IF NOT EXISTS embeddings (
       bookmark_id TEXT PRIMARY KEY,
-      vector vector32(384),
+      vector vector32(768),
       created_at INTEGER DEFAULT (unixepoch()),
       FOREIGN KEY (bookmark_id) REFERENCES bookmarks(id) ON DELETE CASCADE
     )
@@ -152,7 +160,7 @@ export async function getAllBookmarks() {
 // Vector search - semantic similarity
 export async function searchBookmarksSemantic(query: string, limit = 10) {
   // Generate embedding for the query
-  const { generateEmbedding } = await import('./embedding');
+  const { generateEmbedding } = await import('./ai');
   const queryVector = await generateEmbedding(query);
 
   const result = await db.execute({
